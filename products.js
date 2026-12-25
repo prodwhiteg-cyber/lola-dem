@@ -1,27 +1,12 @@
-// ===== НАСТРОЙКИ МАГАЗИНА =====
-const SHOP = {
-  name: 'Lola',
-  telegram: '',   // имя аккаунта без @, например: 'lola_shop'
-  demo: true,     // true: сверху видна надпись «Это пример магазина»
-};
-
-// ===== КАТЕГОРИИ =====
-const CATEGORIES = [
-  { id: 'clothes',   ru: 'Одежда',    uz: 'Kiyim' },
-  { id: 'cosmetics', ru: 'Косметика', uz: 'Kosmetika' },
-  { id: 'flowers',   ru: 'Цветы',     uz: 'Gullar' },
-];
-
-// ===== ТОВАРЫ =====
-// id: свой у каждого товара. price: только цифры, в сумах. photo: файл из папки img.
-const PRODUCTS = [
-  { id: 1, category: 'clothes',   ru: 'Льняное платье',           uz: 'Ayollar zigʻir koʻylagi',  price: 389000, photo: 'dress.png' },
-  { id: 2, category: 'clothes',   ru: 'Мужская хлопковая рубашка', uz: 'Erkaklar paxta koʻylagi', price: 249000, photo: 'shirt.png' },
-  { id: 3, category: 'clothes',   ru: 'Жакет из адраса',          uz: 'Adras jaket',              price: 520000, photo: 'jacket.png' },
-  { id: 4, category: 'cosmetics', ru: 'Крем для рук',             uz: 'Qoʻl kremi',               price: 45000,  photo: 'cream.png' },
-  { id: 5, category: 'cosmetics', ru: 'Матовая помада',           uz: 'Mat lab boʻyogʻi',         price: 79000,  photo: 'lipstick.png' },
-  { id: 6, category: 'cosmetics', ru: 'Сыворотка для лица',       uz: 'Yuz uchun zardob',         price: 135000, photo: 'serum.png' },
-  { id: 7, category: 'flowers',   ru: 'Букет тюльпанов',          uz: 'Lola guldastasi',          price: 150000, photo: 'tulips.png' },
-  { id: 8, category: 'flowers',   ru: 'Розы, 25 штук',            uz: 'Atirgullar, 25 dona',      price: 375000, photo: 'roses.png' },
-  { id: 9, category: 'flowers',   ru: 'Орхидея в горшке',         uz: 'Tuvakdagi orxideya',       price: 290000, photo: 'orchid.png' },
+const shop="LOLA";
+const telegram=""; // имя пользователя магазина без @
+const products=[
+  {id:0,cat:1,ru:"Жакет бордо",uz:"Bordo rangli jaket",price:489000,img:"0.jpg"},
+  {id:1,cat:2,ru:"Парфюмерная вода Lola",uz:"Lola atir suvi",price:325000,img:"1.jpg"},
+  {id:2,cat:3,ru:"Букет розовых пионов",uz:"Pushti sallagullar guldastasi",price:390000,img:"2.jpg"},
+  {id:3,cat:1,ru:"Атласная рубашка",uz:"Atlas ko‘ylak",price:279000,img:"3.jpg"},
+  {id:4,cat:2,ru:"Помада «Спелая вишня»",uz:"«Pishgan olcha» lab bo‘yog‘i",price:119000,img:"4.jpg"},
+  {id:5,cat:3,ru:"Букет красных тюльпанов",uz:"Qizil lolalar guldastasi",price:240000,img:"5.jpg"},
+  {id:6,cat:1,ru:"Платье «Шоколад»",uz:"«Shokolad» ko‘ylagi",price:449000,img:"6.jpg"},
+  {id:7,cat:2,ru:"Увлажняющий крем",uz:"Namlagich krem",price:175000,img:"7.jpg"}
 ];

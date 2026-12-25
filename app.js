@@ -1,146 +1,86 @@
-const $ = (id) => document.getElementById(id);
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch { /* память браузера отключена */ } },
-};
-const MAX = 99;
-let lang = store.get('lang') === 'uz' ? 'uz' : 'ru';
-let category = 'all';
-let ready = false;
-const cart = new Map(); // id товара -> количество
-try {
-  for (const [id, n] of JSON.parse(store.get('cart') || '[]'))
-    if (PRODUCTS.some((p) => p.id === id) && Number.isInteger(n) && n > 0) cart.set(id, Math.min(n, MAX));
-} catch { /* повреждённая корзина начинается с нуля */ }
-
-const t = (key) => TEXTS[lang][key];
-const money = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0' + t('currency');
-const lines = () => PRODUCTS.filter((p) => cart.has(p.id)).map((p) => ({ p, n: cart.get(p.id), sum: p.price * cart.get(p.id) }));
-const total = () => lines().reduce((s, l) => s + l.sum, 0);
-function el(tag, props = {}, ...kids) {
-  const e = Object.assign(document.createElement(tag), props);
-  e.append(...kids);
-  return e;
+const $=s=>document.querySelector(s), modal=$('dialog')
+let state={}
+try{state=JSON.parse(localStorage.lola||'{}')}catch{}
+let {lang='ru',dark=false,cart={},liked=[]}=state,cat=0,sort=0
+const save=()=>{try{localStorage.lola=JSON.stringify({lang,dark,cart,liked})}catch{}}
+const t=(ru,uz)=>lang==='ru'?ru:uz
+const cats=()=>t(['Все','Одежда','Косметика','Цветы'],['Barchasi','Kiyimlar','Kosmetika','Gullar'])
+const money=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+t(' сум',' so‘m')
+const item=id=>products.find(p=>p.id==id)
+const paths={moon:'M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',heart:'M12 21 3.8 13C-2 6 6 0 12 6.5 18 0 26 6 20.2 13Z',bag:'M4 7h16l1 14H3L4 7ZM8 9V6a4 4 0 1 1 8 0v3',sort:'M3 5h18M6 12h12M9 19h6',close:'M5 5l14 14m0-14L5 19',plus:'M4 12h16M12 4v16',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7'}
+const svg=(key,n=23,fill=false)=>'<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="'+(fill?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>'
+const btn=(fn,name,html=name,cls='')=>`<button type="button" class="${cls}" aria-label="${name}" onclick="${fn}">${html}</button>`
+const basket=()=>t('Корзина','Savat'),fav=()=>t('Избранное','Sevimlilar'),catalog=()=>t('Каталог','Katalog')
+const setLang=l=>{lang=l;render()}
+const go=n=>{cat=n;render();$('#catalog').scrollIntoView()}
+function render(){
+ document.documentElement.lang=lang
+ document.documentElement.classList.toggle('dark',dark)
+ document.title=shop+' — '+cats().slice(1).join(', ')
+ $('.logo span').textContent=shop
+ $('nav').innerHTML=[catalog(),...cats().slice(1)].map((s,i)=>btn('go('+i+')',s)).join('')
+ let count=Object.values(cart).reduce((a,b)=>a+b,0)
+ $('#actions').innerHTML='<div class="langs">'+['ru','uz'].map(l=>btn("setLang('"+l+"')",l.toUpperCase(),l.toUpperCase(),lang===l?'on':'')).join('<b>/</b>')+'</div>'+
+ btn('dark=!dark;render()',t('Сменить тему','Mavzuni o‘zgartirish'),svg(dark?'sun':'moon'),'icon')+
+ btn('go(-1)',fav(),svg('heart',23,cat===-1),'icon')+
+ btn('bag()',basket()+' '+count,svg('bag',24)+'<span class="count">'+count+'</span>','icon')
+ $('#intro').innerHTML='<h1>'+t('Красота<br><i>в деталях</i>','Go‘zallik<br><i>tafsilotlarda</i>')+'</h1><p>'+t('Одежда, косметика и цветы','Kiyimlar, kosmetika va gullar')+'</p>'+btn('go(0)',t('Смотреть каталог','Katalogni ko‘rish'),undefined,'primary')
+ const options=t(['По умолчанию','Сначала дешевле','Сначала дороже'],['Odatiy tartib','Avval arzonlari','Avval qimmatlari'])
+ $('#bar').innerHTML='<h2>'+(cat<0?fav():catalog())+'</h2><div class="chips">'+cats().map((s,i)=>btn('cat='+i+';render()',s,s,'chip '+(cat===i?'active':''))).join('')+'</div><div class="sort">'+svg('sort',19)+(sort?options[sort]:t('Сортировка','Saralash'))+'<select aria-label="'+t('Сортировка','Saralash')+'" onchange="sort=this.selectedIndex;render()">'+options.map((s,i)=>'<option '+(sort===i?'selected':'')+'>'+s+'</option>').join('')+'</select></div>'
+ let list=products.filter(p=>cat<0?liked.includes(p.id):!cat||p.cat===cat)
+ if(sort)list.sort((a,b)=>(a.price-b.price)*(sort===1?1:-1))
+ $('#grid').innerHTML=list.map(p=>{
+ const id=p.id,n=p[lang],yes=liked.includes(id),open='detail('+id+')'
+ return '<article>'+btn(open,n,'<img alt="" src="'+p.img+'">','photo')+
+ btn('like('+id+')',(yes?t('Убрать из избранного','Sevimlilardan olib tashlash'):fav())+' '+n,svg('heart',20,yes),'icon fav '+(yes?'liked':''))+
+ '<div class="row info"><div>'+btn(open,n)+'<div class="price">'+money(p.price)+'</div></div>'+btn(p.cat===1?open:'add('+id+')',t('В корзину','Savatga')+' '+n,svg('plus',18),'icon add')+'</div></article>'
+ }).join('')||'<p class="empty">'+t('Здесь появятся товары, отмеченные сердечком','Yurakcha bilan belgilangan mahsulotlar shu yerda ko‘rinadi')+'</p>'
+ $('footer').innerHTML='© '+shop+btn('window.scrollTo(0,0)',t('Наверх','Yuqoriga'))
+ save()
 }
-
-function setCount(id, n) {
-  if (n > 0) cart.set(id, Math.min(n, MAX)); else cart.delete(id);
-  store.set('cart', JSON.stringify([...cart]));
-  ready = false;
-  render();
+function like(id){liked=liked.includes(id)?liked.filter(i=>i!==id):[...liked,id];render()}
+function show(title,html){
+ modal.innerHTML='<div class="row"><h2 id="heading">'+title+'</h2>'+btn('modal.close()',t('Закрыть','Yopish'),svg('close'),'icon')+'</div>'+html
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
 }
-function stepper(p) {
-  const n = cart.get(p.id);
-  const button = (sign, key, next) => {
-    const b = el('button', { type: 'button', textContent: sign, onclick: () => setCount(p.id, next) });
-    b.setAttribute('aria-label', `${t(key)}: ${p[lang]}`);
-    b.dataset.focus = `${key}-${p.id}`;
-    return b;
-  };
-  return el('div', { className: 'step' }, button('−', 'less', n - 1), el('span', { textContent: n }), button('+', 'more', n + 1));
+modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)modal.close()}
+function detail(id,size='M'){
+ const p=item(id),sizes=p.cat===1
+ show(p[lang],'<img class="large" src="'+p.img+'" alt=""><div class="price">'+money(p.price)+'</div>'+
+ (sizes?'<p>'+t('Размер','O‘lcham')+'</p><div class="chips">'+['XS','S','M','L','XL'].map(s=>btn("detail("+id+",'"+s+"')",s,s,'chip '+(s===size?'active':''))).join(' ')+'</div>':'')+
+ btn("add("+id+",'"+(sizes?size:'')+"')",t('Добавить в корзину','Savatga qo‘shish'),undefined,'primary'))
 }
-function photo(p, alt) { return el('img', { src: 'img/' + p.photo, alt, width: 1024, height: 1024 }); }
-
-function card(p) {
-  const act = el('div', { className: 'act' });
-  if (cart.has(p.id)) act.append(stepper(p));
-  else {
-    const b = el('button', { type: 'button', className: 'add', textContent: t('add'), onclick: () => setCount(p.id, 1) });
-    b.setAttribute('aria-label', `${t('add')}: ${p[lang]}`);
-    b.dataset.focus = `add-${p.id}`;
-    act.append(b);
-  }
-  return el('li', { className: 'item' }, photo(p, p[lang]), el('h3', { textContent: p[lang] }), el('p', { className: 'price', textContent: money(p.price) }), act);
+function add(id,size=''){change(id+'-'+size,1)}
+function change(k,d){cart[k]=(cart[k]||0)+d;if(cart[k]<=0)delete cart[k];render();bag()}
+function rows(){return Object.entries(cart).map(([k,q])=>{let [id,s]=k.split('-'),p=item(id);return {k,q,p,n:p[lang]+(s?' ('+s+')':''),sum:p.price*q}})}
+const total=()=>t('Итого','Jami')+'  '+money(rows().reduce((a,r)=>a+r.sum,0))
+const checkout=()=>t('Оформить заказ','Buyurtma berish')
+function bag(){
+ let lines=rows()
+ if(!lines.length)return show(basket(),'<p>'+t('Корзина пока пуста','Savat hozircha bo‘sh')+'</p>'+btn('modal.close();go(0)',catalog(),undefined,'primary'))
+ show(basket(),lines.map(({k,q,p,n,sum})=>{
+ const inc=d=>"change('"+k+"',"+d+")"
+ return '<div class="row"><img alt="" src="'+p.img+'"><div class="line">'+n+'<br><b>'+money(sum)+'</b><div class="step">'+btn(inc(-1),t('Уменьшить','Kamaytirish'),'−')+q+btn(inc(1),t('Увеличить','Ko‘paytirish'),'+')+'</div></div>'+btn(inc(-q),t('Удалить','O‘chirish'),svg('trash',19),'icon')+'</div>'
+ }).join('')+'<hr><p><b>'+total()+'</b></p>'+btn('formOrder()',checkout(),undefined,'primary')+'<p>'+btn('modal.close()',t('Продолжить покупки','Xaridni davom ettirish'))+'</p>')
 }
-function line({ p, sum }) {
-  const del = el('button', { type: 'button', className: 'link', textContent: t('remove'), onclick: () => setCount(p.id, 0) });
-  del.setAttribute('aria-label', `${t('remove')}: ${p[lang]}`);
-  return el('li', { className: 'line' }, photo(p, ''), el('h3', { textContent: p[lang] }), el('span', { className: 'sum', textContent: money(sum) }), stepper(p), del);
+function formOrder(){
+ const name=t('Имя','Ism'),tel=t('Телефон','Telefon')
+ show(checkout(),'<form novalidate><label>'+name+'<input autocomplete="name" maxlength="60" required></label><label>'+tel+'<input type="tel" autocomplete="tel" maxlength="24" placeholder="+998 90 123 45 67" required></label><small role="alert"></small><p>'+total()+'</p><button class="primary">'+t('Проверить заказ','Buyurtmani tekshirish')+'</button></form><section id="draft"></section><p>'+btn('bag()',basket())+'</p>')
+ const form=$('form')
+ form.oninput=()=>{$('#draft').replaceChildren();$('small').textContent=''}
+ form.onsubmit=e=>{
+ e.preventDefault()
+ let [a,b]=form.querySelectorAll('input'),who=a.value.trim(),phone=b.value.trim()
+ if(!/\p{L}/u.test(who)||!/^\+?\d{9,15}$/.test(phone.replace(/[ ()-]/g,''))){
+ $('small').textContent=t('Укажите имя и телефон из 9–15 цифр','Ism va 9–15 raqamli telefon raqamini kiriting');return}
+ let message=[t('Заказ','Buyurtma')+' · '+shop,...rows().map(r=>r.n+' × '+r.q+' — '+money(r.sum)),total(),name+': '+who,tel+': '+phone].join('\n')
+ let url='https://t.me/'+(telegram?telegram+'?text=':'share/url?url='+encodeURIComponent(location.protocol.startsWith('http')?location.origin+location.pathname:'https://t.me')+'&text=')+encodeURIComponent(message)
+ $('#draft').innerHTML='<pre></pre><small>'+(telegram?t('Нажмите «Отправить» в чате магазина.','Do‘kon chatida «Yuborish» tugmasini bosing.'):t('Демо. Выберите получателя в Telegram и подтвердите отправку.','Demo. Telegramda qabul qiluvchini tanlang va yuborishni tasdiqlang.'))+'</small><a class="primary" target="_blank" rel="noopener noreferrer">'+t('Открыть Telegram','Telegramni ochish')+'</a>'
+ $('pre').textContent=message
+ $('#draft a').href=url
+ modal.scrollTop=modal.scrollHeight
+ }
 }
-function message() {
-  return [t('hello'), '', ...lines().map((l, i) => `${i + 1}. ${l.p[lang]} × ${l.n} = ${money(l.sum)}`), '',
-    `${t('total')}: ${money(total())}`, '', `${t('name')}: ${$('fName').value.trim()}`, `${t('phone')}: ${$('fPhone').value.trim()}`]
-    .join('\n').replace(/\u00a0/g, ' ');
-}
-
-function render() {
-  // После перерисовки возвращаем фокус на ту же кнопку
-  const inCart = $('cart').contains(document.activeElement);
-  const focus = document.activeElement?.dataset?.focus;
-
-  document.documentElement.lang = lang;
-  document.title = `${SHOP.name}: ${t('title')}`;
-  document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); });
-  $('brand').textContent = $('foot').textContent = SHOP.name;
-  $('demo').hidden = !SHOP.demo;
-  $('lang').setAttribute('aria-label', t('lang'));
-  document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
-  $('theme').setAttribute('aria-label', t(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
-  $('closeCart').setAttribute('aria-label', t('close'));
-
-  const count = [...cart.values()].reduce((a, b) => a + b, 0);
-  $('count').textContent = count;
-  $('count').hidden = !count;
-  $('openCart').setAttribute('aria-label', `${t('cart')}: ${count}`);
-
-  $('filters').replaceChildren(...[{ id: 'all', ru: TEXTS.ru.all, uz: TEXTS.uz.all }, ...CATEGORIES].map((c) => {
-    const b = el('button', { type: 'button', textContent: c[lang], onclick: () => { category = c.id; render(); } });
-    b.setAttribute('aria-pressed', c.id === category);
-    b.dataset.focus = `cat-${c.id}`;
-    return b;
-  }));
-  $('grid').replaceChildren(...PRODUCTS.filter((p) => category === 'all' || p.category === category).map(card));
-
-  $('lines').replaceChildren(...lines().map(line));
-  $('total').textContent = money(total());
-  $('emptyView').hidden = count > 0;
-  $('listView').hidden = !count || ready;
-  $('readyView').hidden = !count || !ready;
-  $('cartTitle').textContent = t(ready && count ? 'ready' : 'cart');
-  $('err').textContent = '';
-  if (ready) {
-    const text = message();
-    $('message').textContent = text;
-    $('readyText').textContent = t(SHOP.telegram ? 'readyText' : 'readyDemo');
-    $('tgLink').hidden = !SHOP.telegram;
-    $('tgLink').href = `https://t.me/${SHOP.telegram}?text=${encodeURIComponent(text)}`;
-    $('copy').textContent = t('copy');
-  }
-
-  if (focus) {
-    const root = inCart ? $('cart') : document;
-    const id = focus.split('-')[1];
-    (root.querySelector(`[data-focus="${focus}"]`) || root.querySelector(`[data-focus="more-${id}"]`) || root.querySelector(`[data-focus="add-${id}"]`) || (inCart ? $('closeCart') : null))?.focus();
-  } else if (inCart && !$('cart').contains(document.activeElement)) $('closeCart').focus();
-}
-
-document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('lang', lang); render(); }));
-$('theme').addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  store.set('theme', next);
-  render();
-});
-$('openCart').addEventListener('click', () => $('cart').showModal());
-$('closeCart').addEventListener('click', () => $('cart').close());
-$('cart').addEventListener('click', (e) => { if (e.target === $('cart')) $('cart').close(); });
-$('toCatalog').addEventListener('click', () => { $('cart').close(); $('catalog').scrollIntoView(); });
-$('back').addEventListener('click', () => { ready = false; render(); });
-$('clear').addEventListener('click', () => { cart.clear(); store.set('cart', '[]'); ready = false; render(); });
-$('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('message').textContent); $('copy').textContent = t('copied'); }
-  catch { getSelection().selectAllChildren($('message')); }
-});
-$('form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const fail = (input, key) => { $('err').textContent = t(key); input.setAttribute('aria-invalid', 'true'); input.focus(); };
-  [$('fName'), $('fPhone')].forEach((i) => i.removeAttribute('aria-invalid'));
-  if (!$('fName').value.trim()) return fail($('fName'), 'errName');
-  const digits = $('fPhone').value.replace(/\D/g, '').length;
-  if (digits < 9 || digits > 15) return fail($('fPhone'), 'errPhone');
-  ready = true;
-  render();
-  $('cart').scrollTop = 0;
-  if (SHOP.telegram) window.open($('tgLink').href, '_blank', 'noopener');
-});
-render();
+for(const k in cart)if(!item(k.split('-')[0]))delete cart[k]
+render()
