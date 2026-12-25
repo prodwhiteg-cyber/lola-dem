@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lola</title>
+<meta name="description" content="Одежда, косметика и цветы. Kiyim, kosmetika va gullar.">
+<script>
+try { document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="demo" id="demo" data-t="demo"></p>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top" id="brand"></a>
+    <div class="lang" role="group" id="lang">
+      <button type="button" data-lang="ru">RU</button><button type="button" data-lang="uz">UZ</button>
+    </div>
+    <button class="icon" type="button" id="theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/><g class="sun"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/></g></svg>
+    </button>
+    <button class="cart-btn" type="button" id="openCart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.500H6zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8"/></svg>
+      <span class="cart-word" data-t="cart"></span><b id="count" hidden></b>
+    </button>
+  </div>
+</header>
+<main id="top">
+  <section class="wrap hero">
+    <div><h1 data-t="h1"></h1><p data-t="lead"></p></div>
+    <div class="ikat" aria-hidden="true"></div>
+  </section>
+  <section class="wrap" id="catalog" tabindex="-1">
+    <h2 class="sr" data-t="catalog"></h2>
+    <div class="filters" id="filters"></div>
+    <ul class="grid" id="grid"></ul>
+  </section>
+</main>
+<footer class="wrap"><span id="foot"></span></footer>
+
+<dialog id="cart" aria-labelledby="cartTitle">
+  <div class="cart-head"><h2 id="cartTitle"></h2>
+    <button class="icon" type="button" id="closeCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="cart-body">
+    <div id="emptyView"><p data-t="empty"></p><button class="btn" type="button" id="toCatalog" data-t="toCatalog"></button></div>
+    <div id="listView">
+      <ul class="lines" id="lines"></ul>
+      <p class="total"><span data-t="total"></span><strong id="total"></strong></p>
+      <form id="form" novalidate>
+        <label for="fName" data-t="name"></label><input id="fName" autocomplete="name" maxlength="60" aria-describedby="err">
+        <label for="fPhone" data-t="phone"></label><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="+998 90 123-45-67" aria-describedby="err">
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" type="submit" data-t="order"></button>
+      </form>
+    </div>
+    <div id="readyView">
+      <p id="readyText"></p><pre id="message"></pre>
+      <a class="btn" id="tgLink" target="_blank" rel="noopener" data-t="open"></a>
+      <button class="btn quiet" type="button" id="copy"></button>
+      <p class="after"><button class="link" type="button" id="back" data-t="back"></button><button class="link" type="button" id="clear" data-t="clear"></button></p>
+    </div>
+  </div>
+</dialog>
+<script src="products.js"></script><script src="texts.js"></script><script src="app.js"></script>
+</body>
+</html>
